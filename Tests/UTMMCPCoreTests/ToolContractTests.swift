@@ -173,7 +173,7 @@ struct ToolContractTests {
         let rows = try #require(try JSONDecoder().decode(Value.self, from: Data(output.text.utf8)).arrayValue)
         #expect(rows.map { $0.objectValue?["id"] } == ["A", "B"])
         let created = try #require(rows[0].objectValue?["created"]?.stringValue)
-        #expect(created.wasMatched(by: #"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$"#), "\(created)")
+        #expect(created.wasMatched(by: #"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$"#), "\(created)")
         #expect(try Date(created, strategy: .iso8601) == FakeUTM.moment)
     }
 
