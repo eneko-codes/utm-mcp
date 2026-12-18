@@ -1,0 +1,98 @@
+{
+  "manifest_version": "0.3",
+  "name": "utm-mcp",
+  "display_name": "UTM",
+  "version": "1.0.0",
+  "description": "Check, start and stop the UTM virtual machines you allow, snapshot them and run commands inside them",
+  "long_description": "A local MCP server written in Swift that controls UTM on this Mac through UTM's own Apple events, limited to the virtual machines you list in its settings. Every other VM is invisible to it. UTM must be running: this server never launches it.\n\nIt can report each allowed VM's status, start one, ask one to shut down, read its IP addresses, list, create and restore its snapshots, and run shell commands inside a running QEMU VM through the QEMU guest agent, as the guest account you choose (one without root, as the README sets it up). Commands travel over the guest agent's virtual serial line, not the network, so they reach a VM that no network connects to this Mac.\n\nRunning a command and restoring a snapshot need confirm=true and expected_name, the name the VM has now. Every call is written to a log in ~/Library/Logs/codes.eneko.mcp with the VM's name and id, never with a command, its output or any other argument.\n\nIt cannot delete a VM or a snapshot, change a VM's settings, copy files or force a VM off. Command output comes in windows of 10000 characters, and a result that leaves something out says so before the data.\n\nThe server runs inside the App Sandbox and may control UTM and no other app. Needs UTM 5, the qemu-guest-agent package in each guest that runs commands, and Automation permission for UTM, which macOS asks for the first time a tool needs UTM. utm_status never asks. Not affiliated with or endorsed by UTM or Turing Software.",
+  "author": {
+    "name": "eneko-codes",
+    "url": "https://github.com/eneko-codes"
+  },
+  "homepage": "https://github.com/eneko-codes/utm-mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/eneko-codes/utm-mcp"
+  },
+  "license": "MIT",
+  "keywords": [
+    "utm",
+    "virtual-machines",
+    "qemu",
+    "macos"
+  ],
+  "server": {
+    "type": "binary",
+    "entry_point": "server/utm-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/server/utm-mcp",
+      "args": [
+        "--vms",
+        "${user_config.vms}",
+        "--run-as",
+        "${user_config.run_as}"
+      ],
+      "env": {}
+    }
+  },
+  "tools": [
+    {
+      "name": "utm_status",
+      "description": "Status of UTM, of macOS's permission to control it, and of the allowed virtual machines; asks nothing and never launches UTM"
+    },
+    {
+      "name": "utm_start_vm",
+      "description": "Start a virtual machine in the running UTM"
+    },
+    {
+      "name": "utm_stop_vm",
+      "description": "Ask a virtual machine to shut down"
+    },
+    {
+      "name": "utm_get_ip_addresses",
+      "description": "IP addresses of a virtual machine"
+    },
+    {
+      "name": "utm_run_command",
+      "description": "Run a command in a virtual machine; needs confirm and the machine's name"
+    },
+    {
+      "name": "utm_get_command_result",
+      "description": "Result of a command"
+    },
+    {
+      "name": "utm_list_snapshots",
+      "description": "List snapshots"
+    },
+    {
+      "name": "utm_create_snapshot",
+      "description": "Create a snapshot"
+    },
+    {
+      "name": "utm_restore_snapshot",
+      "description": "Restore a snapshot; needs confirm and the machine's name"
+    }
+  ],
+  "user_config": {
+    "vms": {
+      "type": "string",
+      "title": "Virtual machines Claude may use",
+      "description": "Names exactly as UTM shows them, separated by commas, at most 10. Every other VM stays invisible.",
+      "required": true
+    },
+    "run_as": {
+      "type": "string",
+      "title": "Guest account for commands",
+      "description": "The account inside the guest that commands run as, through runuser. It should have no sudo.",
+      "required": false,
+      "default": "agent"
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=0.10.0",
+    "platforms": [
+      "darwin"
+    ]
+  },
+  "icon": "icon.png"
+}
