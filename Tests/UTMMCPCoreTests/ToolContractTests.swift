@@ -213,7 +213,7 @@ struct ToolContractTests {
         utm.set { $0.processes[100] = (0, GuestResult(exited: true, exitCode: 0, signal: nil, standardOutput: Data("invented-output-text".utf8), standardError: Data())) }
         let lines = Mutex<[String]>([])
         let handler = UTMMCPServer.handler(tools: UTMTools.fake(utm)) { line in lines.withLock { $0.append(line) } }
-        let request = #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"utm_run_command","arguments":{"vm":"Debian Lab","expected_name":"Debian Lab","confirm":true,"command":"echo invented-command-text","timeout_seconds":5}}}"#
+        let request = #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"utm_run_command","arguments":{"vm":"Debian Lab","expected_name":"Debian Lab","confirm":true,"command":"echo invented-command-text","timeout_seconds":5}}}"#
         let reply = await handler.respond(to: request)
         #expect(reply?.contains("invented-output-text") == true)
         let logged = lines.withLock { $0 }
