@@ -2,7 +2,7 @@ import Foundation
 
 public enum UTMMCPServer {
     public static let name = "utm-mcp"
-    public static let version = "1.0.0"
+    public static let version = "2.0.0"
 
     public static func run(arguments: [String]) async {
         Diagnostics.started(version: version)
