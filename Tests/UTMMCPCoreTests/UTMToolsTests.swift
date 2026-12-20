@@ -144,6 +144,16 @@ struct UTMToolsTests {
         #expect(output.text.hasSuffix("\n\nok\n"))
     }
 
+    @Test("a command stopped by its timeout is explained in the result", arguments: [124, 137])
+    func timeoutExitCodes(code: Int) async {
+        let utm = FakeUTM()
+        utm.set { $0.processes[100] = (0, GuestResult(exited: true, exitCode: code, signal: nil, standardOutput: Data(), standardError: Data())) }
+        let output = await UTMTools.fake(utm).call("utm_run_command", ["vm": "Debian Lab", "expected_name": "Debian Lab", "confirm": true, "command": "sleep 99", "timeout_seconds": 1])
+        #expect(!output.isError)
+        #expect(output.text.contains("timeout_seconds"))
+        #expect(output.text.contains("Exit code 124"))
+    }
+
     @Test("an Apple VM is refused before anything runs")
     func appleRefused() async {
         let utm = FakeUTM()

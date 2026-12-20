@@ -348,6 +348,10 @@ public struct UTMTools: ToolHandler {
         if command.wasCut {
             notices.append(Notice.cutForGood(limit: ToolCatalog.longestKeptOutput, total: command.totalCharacters))
         }
+        if command.exitCode == 124 || command.exitCode == 137 {
+            notices.append(
+                "Exit code 124 means the command ran past timeout_seconds and was stopped; 137 means it ignored that and was killed \(ToolCatalog.killAfterSeconds) seconds later. Pass a larger timeout_seconds if it needs longer.")
+        }
         let header = Self.header(machine: machine, processID: processID, finished: command)
         return ToolStandard.fitting(window.maxCharacters) { size in
             let part = ToolStandard.window(

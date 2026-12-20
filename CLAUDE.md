@@ -38,9 +38,9 @@ A VM is addressed by its name in the settings and by the id UTM gives it. `expec
 
 ## Bounds
 
-The constants are in `ToolCatalog`, and descriptions, schemas and instructions quote them by interpolation. `BoundsTests` holds the longest window and page under the longest result, errors under the longest error, every description and the instructions under their limit, and the call limit under the standard's 200 seconds.
+The constants are in `ToolCatalog`, and schemas quote them by interpolation. `BoundsTests` holds the longest window and page under the longest result, errors under the longest error, every description under its limit, and the call limit under the standard's 200 seconds.
 
 ## Changes
 
 - Three files carry the version and must agree: `extension/manifest.json`, `UTMMCPServer.version` in `Server.swift` and `CFBundleShortVersionString` in `Resources/Info.plist`. `ReleaseTests` checks it.
-- The text the model reads is code: the instructions, the tool and argument descriptions and the manifest change in the same commit as the behaviour.
+- The text the model reads is code: the tool and argument descriptions and the manifest change in the same commit as the behaviour.

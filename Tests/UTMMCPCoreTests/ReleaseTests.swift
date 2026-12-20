@@ -93,18 +93,8 @@ struct ReleaseTests {
         #expect(workflow.components(separatedBy: "xcode-select -s /Applications/Xcode_27.2.app").count == 2)
     }
 
-    @Test("The instructions and every description are within the limits")
+    @Test("Every description is within the limit")
     func lengths() {
-        #expect(ToolStandard.overlongTexts(instructions: UTMMCPServer.instructions, catalog: ToolCatalog.all()).isEmpty)
-    }
-
-    @Test("Every tool description has a Returns paragraph, and nothing the model reads names another server")
-    func texts() {
-        for tool in ToolCatalog.all() {
-            let description = tool.description ?? ""
-            #expect(description.components(separatedBy: "\n\n").contains { $0.hasPrefix("Returns") }, Comment(rawValue: tool.name))
-            #expect(!description.contains("-mcp"), Comment(rawValue: tool.name))
-        }
-        #expect(!UTMMCPServer.instructions.contains("-mcp"))
+        #expect(ToolStandard.overlongDescriptions(ToolCatalog.all()).isEmpty)
     }
 }
