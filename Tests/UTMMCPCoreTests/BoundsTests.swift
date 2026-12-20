@@ -5,9 +5,9 @@ import Testing
 
 @Suite("Bounds of the tool standard")
 struct BoundsTests {
-    @Test("instructions and every description fit, as sent")
+    @Test("every description fits, as sent")
     func descriptions() {
-        #expect(ToolStandard.overlongTexts(instructions: UTMMCPServer.instructions, catalog: ToolCatalog.all()).isEmpty)
+        #expect(ToolStandard.overlongDescriptions(ToolCatalog.all()).isEmpty)
     }
 
     @Test("tool names are unique, prefixed with the app, and the schema lists exactly what the code accepts")

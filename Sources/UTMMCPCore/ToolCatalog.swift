@@ -32,11 +32,7 @@ public enum ToolCatalog {
     public static let settleSeconds = 3
 
     private static let machine: Value = [
-        "type": "string",
-        "description": """
-            Name of the virtual machine, exactly as utm_status lists it (capitals and spaces \
-            included). Only the VMs allowed in this server's settings are accepted.
-            """,
+        "type": "string", "description": "Name of the virtual machine.",
     ]
 
     private static func schema(_ properties: [String: Value], required: [String]) -> Value {
@@ -49,39 +45,21 @@ public enum ToolCatalog {
     private static let window: [String: Value] = [
         "character_offset": [
             "type": "integer", "minimum": .int(offsetRange.lowerBound), "maximum": .int(offsetRange.upperBound),
-            "default": 0,
-            "description": "Characters of the output to skip before the window starts. Default 0.",
+            "default": 0, "description": "Characters of the output to skip.",
         ],
         "max_characters": [
             "type": "integer", "minimum": .int(maxCharactersRange.lowerBound),
             "maximum": .int(maxCharactersRange.upperBound), "default": .int(defaultMaxCharacters),
-            "description": """
-                The most characters of output returned, \(maxCharactersRange.lowerBound)–\
-                \(maxCharactersRange.upperBound). Default \(defaultMaxCharacters).
-                """,
+            "description": "Most characters of output to return.",
         ],
     ]
 
-    private static let outputFormat = """
-        Returns a JSON header: vm, pid, state (exited or running), exit_code and signal (null while \
-        running or when the guest gave none). Then, after a blank line, the output decoded as \
-        UTF-8: standard output, followed by a line "--- stderr ---" and standard error when \
-        there is any, in a window of max_characters (default \(defaultMaxCharacters)) from \
-        character_offset.
-        """
-
     private static let expectedName: Value = [
-        "type": "string",
-        "description": """
-            The name the virtual machine has now, as utm_status lists it. Only letter case and \
-            spaces around it are ignored; if UTM shows another name, nothing is done and the error \
-            gives both names.
-            """,
+        "type": "string", "description": "The name the virtual machine has now.",
     ]
 
     private static let confirm: Value = [
-        "type": "boolean", "default": false,
-        "description": "Must be true: the call does nothing without it.",
+        "type": "boolean", "default": false, "description": "Acknowledges that the call acts.",
     ]
 
     public static func all() -> [Tool] {
@@ -90,116 +68,46 @@ public enum ToolCatalog {
 
     static let status = Tool(
         name: "utm_status", title: "UTM status",
-        description: """
-            Reports whether UTM is installed and running, whether macOS lets this server control \
-            UTM, the guest account commands run as, and the state of each virtual machine this \
-            server's settings allow. It never launches UTM and shows no permission dialog: it asks \
-            UTM about its machines only when macOS has already allowed this server to control it. \
-            VMs outside the allow-list are never listed.
-
-            Returns JSON: utm_installed; utm_running; automation (granted, denied, not_determined \
-            when macOS has not been asked yet, or unknown while UTM is not running); run_as; \
-            configuration_error (null unless the server's settings cannot be used); machines, one \
-            object per allowed VM in the order of the settings. A VM UTM holds once has name, id, \
-            backend (qemu or apple) and status (stopped, starting, started, pausing, paused, \
-            resuming or stopping). Any other row has only name and status: missing when UTM holds \
-            no VM of that name, ambiguous when it holds more than one, unknown when UTM was not \
-            asked, which says nothing about the VM.
-            """,
+        description: "Reports whether UTM is running and which allowed virtual machines it holds, with their state.",
         inputSchema: schema([:], required: []),
         annotations: .init(readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false),
         effect: .read, on: "virtual machine")
 
     static let start = Tool(
         name: "utm_start_vm", title: "Start a virtual machine",
-        description: """
-            Starts a stopped virtual machine, or resumes a suspended one, in the running UTM. The \
-            VM boots from its disks as they are and keeps what it writes; it is not a disposable \
-            run. It returns once UTM shows the VM starting or started, which is before its \
-            operating system has finished booting, and reads that state for up to \(settleSeconds) \
-            seconds before saying it did not settle.
-
-            Returns a sentence saying what was asked, then JSON: name, id, backend (qemu or apple) and status \
-            (stopped, starting, started, pausing, paused, resuming or stopping) as read after the start, \
-            null when UTM still showed the old state.
-
-            Refuses while UTM is not running.
-            """,
+        description: "Starts a stopped virtual machine, or resumes a suspended one, in UTM.",
         inputSchema: schema(["vm": machine], required: ["vm"]),
         annotations: .init(readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false),
         effect: .update, on: "virtual machine")
 
     static let stop = Tool(
         name: "utm_stop_vm", title: "Ask a virtual machine to shut down",
-        description: """
-            Asks the guest operating system of a running virtual machine to shut down, as its \
-            power button would. Nothing is forced: the guest shuts down in its own time, \
-            closing its programs as it normally does, or ignores the request. It reads the state \
-            for up to \(settleSeconds) seconds after the request.
-
-            Returns a sentence saying what was asked, then JSON: name, id, backend (qemu or apple) and status \
-            (stopped, starting, started, pausing, paused, resuming or stopping) as read after the request; \
-            started with a notice means the guest had not begun shutting down yet.
-
-            Refuses a VM that is not running (UTM's own error), and while UTM is not running.
-            """,
+        description: "Asks the guest operating system of a running virtual machine to shut down.",
         inputSchema: schema(["vm": machine], required: ["vm"]),
         annotations: .init(readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false),
         effect: .update, on: "virtual machine")
 
     static let ipAddresses = Tool(
         name: "utm_get_ip_addresses", title: "IP addresses of a virtual machine",
-        description: """
-            Reads the IP addresses of a running virtual machine's network interfaces, loopback \
-            excluded: for a QEMU VM from the QEMU guest agent inside it, for an Apple VM from \
-            this Mac's ARP table.
-
-            Returns JSON: name, id and addresses, IPv4 before IPv6, as UTM orders them. An empty \
-            list means the guest reported none, not that it has no network.
-
-            Refuses a VM that is not running, a QEMU VM whose guest agent is not running (UTM's \
-            own errors), and while UTM is not running.
-            """,
+        description: "Reads the IP addresses of the network interfaces of a running virtual machine.",
         inputSchema: schema(["vm": machine], required: ["vm"]),
         annotations: .init(readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false),
         effect: .read, on: "virtual machine")
 
     static let runCommand = Tool(
         name: "utm_run_command", title: "Run a command in a virtual machine",
-        description: """
-            Runs one shell command inside a running QEMU virtual machine through the QEMU guest \
-            agent: runuser starts bash -lc with the command as the guest account set in this \
-            server's settings (run_as in utm_status), in the guest agent's working directory \
-            (/ when systemd runs the agent, as on Debian). The command is \
-            stopped after timeout_seconds with SIGTERM, and with SIGKILL \(killAfterSeconds) \
-            seconds later; it then exits with code 124 or 137. It can change whatever that \
-            account may change inside the guest and reach whatever the guest's network \
-            allows, and nothing it does can be undone from here. It never touches this Mac. \
-            The command's text and output are not written to this server's log.
-
-            \(outputFormat) Waits up to \(longestWaitSeconds) seconds for the command to \
-            finish; a command still running then is returned with state running, its pid and \
-            no output. The output of a finished command is kept in this server's memory.
-
-            Refuses without confirm=true, a machine whose name is not expected_name, a VM that is \
-            not running, an Apple VM, a guest whose agent is not running (UTM's own errors), and \
-            while UTM is not running.
-            """,
+        description: "Runs one shell command inside a running QEMU virtual machine as the guest account set for this server.",
         inputSchema: schema(
             [
                 "vm": machine, "expected_name": expectedName, "confirm": confirm,
                 "command": [
                     "type": "string", "maxLength": .int(longestCommand),
-                    "description": "The shell command, as typed at a bash prompt. At most \(longestCommand) characters.",
+                    "description": "The shell command, as typed at a bash prompt.",
                 ],
                 "timeout_seconds": [
                     "type": "integer", "minimum": .int(commandSecondsRange.lowerBound),
                     "maximum": .int(commandSecondsRange.upperBound), "default": .int(defaultCommandSeconds),
-                    "description": """
-                        Seconds the command may run in the guest before it is stopped, \
-                        \(commandSecondsRange.lowerBound)–\(commandSecondsRange.upperBound). \
-                        Default \(defaultCommandSeconds).
-                        """,
+                    "description": "Seconds the command may run in the guest before it is stopped.",
                 ],
             ].merging(window) { first, _ in first }, required: ["vm", "expected_name", "confirm", "command"]),
         annotations: .init(readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true),
@@ -207,25 +115,14 @@ public enum ToolCatalog {
 
     static let commandResult = Tool(
         name: "utm_get_command_result", title: "Result of a command",
-        description: """
-            Reads the state and output of a command started by utm_run_command, from the \
-            guest agent when UTM runs, otherwise from this server's memory. The guest agent \
-            reports a finished command once and then forgets it, so the first read of a \
-            finished command moves its result into this server's memory, which keeps the last \
-            \(resultsKept) finished results, up to \(longestKeptOutput) characters of output \
-            each, until the server restarts. Nothing else changes in the guest.
-
-            \(outputFormat)
-
-            Refuses a pid that neither this server nor the guest agent knows.
-            """,
+        description: "Reads the state and output of a command run earlier inside a virtual machine.",
         inputSchema: schema(
             [
                 "vm": machine,
                 "pid": [
                     "type": "integer", "minimum": .int(processIDRange.lowerBound),
                     "maximum": .int(processIDRange.upperBound),
-                    "description": "The pid utm_run_command returned for the command.",
+                    "description": "Process ID of the command in the guest.",
                 ],
             ].merging(window) { first, _ in first }, required: ["vm", "pid"]),
         annotations: .init(readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false),
@@ -233,29 +130,19 @@ public enum ToolCatalog {
 
     static let listSnapshots = Tool(
         name: "utm_list_snapshots", title: "List snapshots",
-        description: """
-            Lists the snapshots UTM holds for a virtual machine. Never launches UTM.
-
-            Returns JSON rows, oldest first (by created, then id): id, name, created (ISO 8601 \
-            with this Mac's UTC offset), size_mib (rounded to whole mebibytes), \
-            includes_running_state (true when restoring resumes a running machine rather than \
-            booting it), data_missing (true when its data is gone). \(defaultSnapshotLimit) rows \
-            a page by default, at most \(snapshotLimitRange.upperBound).
-
-            Refuses while UTM is not running.
-            """,
+        description: "Lists the snapshots UTM holds for a virtual machine.",
         inputSchema: schema(
             [
                 "vm": machine,
                 "limit": [
                     "type": "integer", "minimum": .int(snapshotLimitRange.lowerBound),
                     "maximum": .int(snapshotLimitRange.upperBound), "default": .int(defaultSnapshotLimit),
-                    "description": "Rows per page, \(snapshotLimitRange.lowerBound)–\(snapshotLimitRange.upperBound). Default \(defaultSnapshotLimit).",
+                    "description": "Snapshots to list.",
                 ],
                 "offset": [
                     "type": "integer", "minimum": .int(offsetRange.lowerBound),
                     "maximum": .int(offsetRange.upperBound), "default": 0,
-                    "description": "Rows to skip. Default 0.",
+                    "description": "Snapshots to skip.",
                 ],
             ], required: ["vm"]),
         annotations: .init(readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false),
@@ -263,27 +150,13 @@ public enum ToolCatalog {
 
     static let createSnapshot = Tool(
         name: "utm_create_snapshot", title: "Create a snapshot",
-        description: """
-            Saves the current state of a virtual machine as a new snapshot in the running UTM. A \
-            running QEMU VM is saved with its running state, which UTM may do by pausing it for a \
-            moment; otherwise only its disks are. The snapshot uses disk space on this Mac and \
-            stays until it is deleted in UTM; this server cannot delete one.
-
-            Returns a sentence saying what was saved, then JSON: vm, and the id and name of the new \
-            snapshot. UTM appends a number to a name already in use.
-
-            Refuses when the VM's backend cannot snapshot it in its current state, or it has \
-            no drive (UTM's own errors), and while UTM is not running.
-            """,
+        description: "Saves the current state of a virtual machine as a new snapshot in UTM.",
         inputSchema: schema(
             [
                 "vm": machine,
                 "name": [
                     "type": "string", "maxLength": .int(longestSnapshotName),
-                    "description": """
-                        Name for the snapshot, at most \(longestSnapshotName) characters, no \
-                        line breaks or other control characters. Omitted: UTM makes one up.
-                        """,
+                    "description": "Name for the snapshot; omitted, UTM makes one up.",
                 ],
             ], required: ["vm"]),
         annotations: .init(readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false),
@@ -291,26 +164,12 @@ public enum ToolCatalog {
 
     static let restoreSnapshot = Tool(
         name: "utm_restore_snapshot", title: "Restore a snapshot",
-        description: """
-            Replaces a virtual machine's current state with one of its snapshots in the running \
-            UTM. Everything the VM's disks gained since that snapshot is lost unless another \
-            snapshot holds it, and this cannot be undone. A running VM continues from the \
-            snapshot; a stopped one starts from it next time. The snapshot itself is kept.
-
-            Returns a sentence saying what was asked, then JSON: vm, snapshot (its id), snapshot_name, and \
-            the VM's status (stopped, starting, started, pausing, paused, resuming or stopping) as read \
-            right after the restore, which UTM may not have changed yet.
-
-            Refuses without confirm=true, a machine whose name is not expected_name, a snapshot id \
-            the VM does not hold, a snapshot whose data is missing, a restore the VM's backend \
-            cannot do while the VM runs (UTM's own errors), and while UTM is not running.
-            """,
+        description: "Replaces the current state of a virtual machine with one of its snapshots in UTM.",
         inputSchema: schema(
             [
                 "vm": machine, "expected_name": expectedName, "confirm": confirm,
                 "snapshot": [
-                    "type": "string",
-                    "description": "The snapshot's id, as utm_list_snapshots gives it. A name is not accepted: two snapshots can have the same name, and only the id tells them apart.",
+                    "type": "string", "description": "ID of the snapshot to restore.",
                 ],
             ], required: ["vm", "expected_name", "confirm", "snapshot"]),
         annotations: .init(readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false),

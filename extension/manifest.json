@@ -38,39 +38,39 @@
   "tools": [
     {
       "name": "utm_status",
-      "description": "Status of UTM, of macOS's permission to control it, and of the allowed virtual machines; asks nothing and never launches UTM"
+      "description": "Reports whether UTM is running and which allowed virtual machines it holds, with their state."
     },
     {
       "name": "utm_start_vm",
-      "description": "Start a virtual machine in the running UTM"
+      "description": "Starts a stopped virtual machine, or resumes a suspended one, in UTM."
     },
     {
       "name": "utm_stop_vm",
-      "description": "Ask a virtual machine to shut down"
+      "description": "Asks the guest operating system of a running virtual machine to shut down."
     },
     {
       "name": "utm_get_ip_addresses",
-      "description": "IP addresses of a virtual machine"
+      "description": "Reads the IP addresses of the network interfaces of a running virtual machine."
     },
     {
       "name": "utm_run_command",
-      "description": "Run a command in a virtual machine; needs confirm and the machine's name"
+      "description": "Runs one shell command inside a running QEMU virtual machine as the guest account set for this server."
     },
     {
       "name": "utm_get_command_result",
-      "description": "Result of a command"
+      "description": "Reads the state and output of a command run earlier inside a virtual machine."
     },
     {
       "name": "utm_list_snapshots",
-      "description": "List snapshots"
+      "description": "Lists the snapshots UTM holds for a virtual machine."
     },
     {
       "name": "utm_create_snapshot",
-      "description": "Create a snapshot"
+      "description": "Saves the current state of a virtual machine as a new snapshot in UTM."
     },
     {
       "name": "utm_restore_snapshot",
-      "description": "Restore a snapshot; needs confirm and the machine's name"
+      "description": "Replaces the current state of a virtual machine with one of its snapshots in UTM."
     }
   ],
   "user_config": {
