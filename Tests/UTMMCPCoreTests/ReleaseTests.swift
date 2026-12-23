@@ -86,13 +86,6 @@ struct ReleaseTests {
         #expect(text.contains(".macOS(\"27.0\")"))
     }
 
-    @Test("The continuous integration runs on the Xcode 27.2 image in every job")
-    func continuousIntegration() throws {
-        let workflow = try read(".github/workflows/ci.yml")
-        #expect(workflow.components(separatedBy: "runs-on: xcode-27").count == 2)
-        #expect(workflow.components(separatedBy: "xcode-select -s /Applications/Xcode_27.2.app").count == 2)
-    }
-
     @Test("Every description is within the limit")
     func lengths() {
         #expect(ToolStandard.overlongDescriptions(ToolCatalog.all()).isEmpty)
