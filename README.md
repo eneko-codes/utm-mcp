@@ -20,7 +20,7 @@ Not affiliated with or endorsed by UTM or Turing Software.
 | `utm_create_snapshot` | Saves a VM's current state. |
 | `utm_restore_snapshot` | Goes back to a snapshot, discarding what came after. Requires `expected_name` and `confirm=true`. |
 
-Each tool is its own permission switch in Claude. A VM is named by its name as `utm_status` lists it, and every result and receipt shows the VM's id and each snapshot's id beside its name. A name that is not the VM's present name is refused with both names before anything is sent. A call that has not finished after 190 seconds is abandoned, and a change it asked for may still happen.
+Each tool is its own permission switch in Claude. A VM is named by its name as `utm_status` lists it. `utm_status`, `utm_start_vm`, `utm_stop_vm` and `utm_get_ip_addresses` show the VM's id beside its name, and each snapshot is shown with its id. A name that is not the VM's present name is refused with both names before anything is sent. A call that has not finished after 190 seconds is abandoned, and a change it asked for may still happen.
 
 There is deliberately no tool to delete a VM or a snapshot, change a VM's settings, copy files, send keystrokes, attach USB devices or force a VM off. UTM's scripting interface has all of those; this server never sends them.
 
