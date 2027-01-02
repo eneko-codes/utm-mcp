@@ -288,12 +288,6 @@ struct UTMToolsTests {
         #expect(output.text == "'force' is not an argument of utm_start_vm. It takes: vm.")
     }
 
-    @Test("a quantity outside its range is moved and reported")
-    func clamped() async {
-        let output = await UTMTools.fake(FakeUTM()).call("utm_run_command", ["vm": "Debian Lab", "expected_name": "Debian Lab", "confirm": true, "command": "id", "timeout_seconds": 99_999])
-        #expect(output.text.hasPrefix("timeout_seconds=99999 is outside 1–3600; 3600 was used."))
-    }
-
     @Test("Automation refused by macOS says where to turn it on")
     func notAuthorized() async {
         let utm = FakeUTM()

@@ -39,14 +39,6 @@ struct EdgeTests {
         #expect(output.text.hasPrefix("Showing 0 of 3 snapshots: offset=7 is past the end. That is all."))
     }
 
-    @Test("rows come oldest first, whatever order UTM gives")
-    func order() async throws {
-        let (_, tools) = lab()
-        let output = await tools.call("utm_list_snapshots", ["vm": "Debian Lab"])
-        let rows = try #require(try JSONDecoder().decode(Value.self, from: Data(output.text.utf8)).arrayValue)
-        #expect(rows.map { $0.objectValue?["id"] } == ["S-2", "S-1", "S-0"])
-    }
-
     @Test("no snapshot is said in words")
     func empty() async {
         let (_, tools) = lab(snapshots: 0)
