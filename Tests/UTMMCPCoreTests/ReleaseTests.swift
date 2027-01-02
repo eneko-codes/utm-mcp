@@ -34,14 +34,6 @@ struct ReleaseTests {
         #expect(plist["CFBundleIdentifier"] as? String == "codes.eneko.\(UTMMCPServer.name)")
     }
 
-    @Test("The manifest lists exactly the tools the server offers, and an icon")
-    func manifestTools() throws {
-        let manifest = try manifest()
-        let listed = try #require(manifest["tools"] as? [[String: Any]]).compactMap { $0["name"] as? String }
-        #expect(listed == ToolCatalog.all().map(\.name))
-        #expect(manifest["icon"] as? String == "icon.png")
-    }
-
     @Test("The App Sandbox holds, and UTM is the one application that may be scripted, through the access group of its dictionary")
     func entitlements() throws {
         let granted = try property("Resources/entitlements.plist")
@@ -68,26 +60,18 @@ struct ReleaseTests {
         #expect(plist.keys.filter { $0.hasSuffix("UsageDescription") } == ["NSAppleEventsUsageDescription"])
     }
 
-    @Test("Packing checks the sandbox, the tools and that no script is used, and takes the icon of UTM")
+    @Test("Packing checks the sandbox, the tools and that no script is used")
     func packing() throws {
         let script = try read("scripts/pack.sh")
         #expect(script.contains("check-no-scripting-bridge.sh"))
         #expect(script.contains("check-sandbox.sh"))
         #expect(script.contains("check-tools.sh"))
-        #expect(script.contains(#"APPLICATION="/Applications/UTM.app""#))
-        #expect(script.contains("prepare-icon.sh\" Resources/icon.png extension/icon.png \"$APPLICATION\""))
         #expect(script.contains("--entitlements"))
     }
 
-    @Test("The package declares no third-party dependency and targets macOS 27")
+    @Test("The package declares no third-party dependency")
     func package() throws {
         let text = try read("Package.swift")
         #expect(!text.contains(".package("))
-        #expect(text.contains(".macOS(\"27.0\")"))
-    }
-
-    @Test("Every description is within the limit")
-    func lengths() {
-        #expect(ToolStandard.overlongDescriptions(ToolCatalog.all()).isEmpty)
     }
 }

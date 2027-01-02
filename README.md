@@ -78,7 +78,7 @@ Leave `agent` out of `sudo`. UTM adds the guest agent's serial port to every QEM
 
 ## Install and build
 
-Requirements: macOS 27.0 or later on Apple silicon, Swift 6.0 or later (Xcode 27 ships it), UTM 5 and a code signing identity.
+Requirements: macOS 27.3 or later on Apple silicon, Swift 6.0 or later (Xcode 27 ships it), UTM 5 and a code signing identity.
 
 Run `./scripts/pack.sh` from the repository folder. It checks that neither Scripting Bridge nor AppleScript is used, builds the release binary for Apple silicon, takes the icon from the UTM.app installed on this Mac (the icon is never committed), signs the binary with the entitlements, checks the sandbox and the tools, and writes `dist/utm-mcp.mcpb`. Set `MCPB_SIGN_IDENTITY` to the name or hash of your Developer ID Application certificate; unset, it signs ad hoc and macOS asks for permission again after every rebuild. Then open `dist/utm-mcp.mcpb` with Claude Desktop and fill in the VMs and the account.
 
@@ -93,7 +93,7 @@ The tests run against an in-memory fake of UTM's replies and need no permission 
 
 ## Known limits
 
-- **Not run against UTM.** No Apple event has been sent to a real UTM by this version. What was checked without sending one: every class, command, parameter, property, enumerator and element code the server uses against the dictionary of UTM 5.0.9 installed on the build machine, that each command and class sits in the access group `com.utmapp.UTM.vm-access` and none needs the wildcard, and the descriptors of each event round-tripped. The shapes of UTM's replies (a specifier from `execute`, a record from `get result` with its fields under their codes or as user fields, an enumerator for a status) are taken from the dictionary and decoded in both forms the dictionary allows.
+- **Not run against UTM.** No Apple event was sent to a real UTM. What was checked without sending one: every class, command, parameter, property, enumerator and element code the server uses against the dictionary of UTM 5.0.9 installed on the build machine, that each command and class sits in the access group `com.utmapp.UTM.vm-access` and none needs the wildcard, and the descriptors of each event round-tripped. The shapes of UTM's replies (a specifier from `execute`, a record from `get result` with its fields under their codes or as user fields, an enumerator for a status) are taken from the dictionary and decoded in both forms the dictionary allows.
 - **Not proven: that macOS lets `get` of properties and each command through with only the access group.** The standard `get` event is not in UTM's dictionary, so no test can show that macOS lets it pass under `com.apple.security.scripting-targets`. If a tool fails with a permission error after install although Automation is allowed, replace that entry in `Resources/entitlements.plist` with `com.apple.security.temporary-exception.apple-events` listing `com.utmapp.UTM`, add `com.apple.security.automation.apple-events`, and repack.
 - **UTM is never launched.** A tool that needs UTM says so when it is not running and names the tool that opens it.
 - **A command continues after the tool gives up.** It stops after its own `timeout_seconds`, up to 3600 seconds (exit code 124, or 137 if it ignores the first stop; the result says so), and nothing here can cancel it; a process it detaches can outlive that.

@@ -5,11 +5,6 @@ import Testing
 
 @Suite("Bounds of the tool standard")
 struct BoundsTests {
-    @Test("every description fits, as sent")
-    func descriptions() {
-        #expect(ToolStandard.overlongDescriptions(ToolCatalog.all()).isEmpty)
-    }
-
     @Test("tool names are unique, prefixed with the app, and the schema lists exactly what the code accepts")
     func names() async {
         let tools = ToolCatalog.all()

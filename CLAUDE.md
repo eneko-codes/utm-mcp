@@ -38,7 +38,7 @@ A VM is addressed by its name in the settings and by the id UTM gives it. `expec
 
 ## Bounds
 
-The constants are in `ToolCatalog`, and schemas quote them by interpolation. `BoundsTests` holds the longest window and page under the longest result, errors under the longest error, every description under its limit, and the call limit under the standard's 200 seconds.
+The constants are in `ToolCatalog`, and schemas quote them by interpolation. `BoundsTests` holds the longest window and page under the longest result, errors under the longest error and the call limit under the standard's 200 seconds; `scripts/check-tools.sh` holds every description under its limit when packing.
 
 ## Changes
 
